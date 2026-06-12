@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>คณิตศาสตร์ ป.4–6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --p4:#4F80FF; --p5:#22C97A; --p6:#FF7A2F;
+  --bg:#FFFBF5; --card:#FFFFFF; --correct:#22C97A; --wrong:#FF4D4D;
+  --text:#1A1A2E; --muted:#6B7280; --border:#E5E7EB;
+  --r:16px; --shadow:0 4px 16px rgba(0,0,0,.08);
+  --active:var(--p4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);font-size:1.1rem;line-height:1.8;min-height:100vh}
+.app{max-width:800px;margin:0 auto;padding:20px 16px 60px}
+
+/* ── SCREENS ── */
+.screen{display:none}.screen.active{display:block}
+
+/* ── HOME ── */
+.home-header{text-align:center;padding:40px 0 28px}
+.home-header h1{font-size:2.4rem;font-weight:700}
+.home-header p{color:var(--muted);margin-top:6px}
+.grade-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+.grade-card{background:var(--card);border-radius:var(--r);padding:28px 14px;text-align:center;cursor:pointer;box-shadow:var(--shadow);border:3px solid transparent;transition:.2s;user-select:none}
+.grade-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,.13)}
+.grade-card.g4{border-color:var(--p4)}.grade-card.g5{border-color:var(--p5)}.grade-card.g6{border-color:var(--p6)}
+.grade-icon{font-size:2.8rem;margin-bottom:10px}
+.grade-lbl{font-size:1.5rem;font-weight:700}
+.g4 .grade-lbl{color:var(--p4)}.g5 .grade-lbl{color:var(--p5)}.g6 .grade-lbl{color:var(--p6)}
+.grade-sub{color:var(--muted);font-size:.9rem;margin-top:4px}
+
+/* ── CHAPTERS ── */
+.scr-header{display:flex;align-items:center;gap:12px;margin-bottom:22px;padding-top:6px}
+.btn-back{background:var(--card);border:2px solid var(--border);border-radius:50px;padding:8px 18px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:1rem;color:var(--text);transition:.15s;white-space:nowrap}
+.btn-back:hover{background:var(--border)}
+.scr-title{font-size:1.5rem;font-weight:700}
+.chapters-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:13px}
+.ch-card{background:var(--card);border-radius:var(--r);padding:18px 12px;text-align:center;cursor:pointer;box-shadow:var(--shadow);border:2px solid var(--border);transition:.2s;user-select:none}
+.ch-card:hover{transform:translateY(-3px)}
+.ch-card.ca:hover{border-color:var(--p4)}.ch-card.cb:hover{border-color:var(--p5)}.ch-card.cc:hover{border-color:var(--p6)}
+.ch-icon{font-size:1.9rem;margin-bottom:6px}
+.ch-num{font-size:.78rem;color:var(--muted)}
+.ch-title{font-size:.9rem;font-weight:600;line-height:1.4;margin-top:3px}
+
+/* ── LESSON ── */
+.lesson-header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.lesson-title{font-size:1.3rem;font-weight:700;flex:1}
+.tabs{display:flex;gap:6px;margin-bottom:22px;background:var(--card);border-radius:50px;padding:5px;box-shadow:var(--shadow)}
+.tab-btn{flex:1;padding:10px 12px;border:none;background:transparent;border-radius:50px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:.98rem;font-weight:600;color:var(--muted);transition:.2s}
+.tab-btn.active{background:var(--active);color:#fff}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* ── EXPLAIN ── */
+.exp-block{background:var(--card);border-radius:var(--r);padding:22px;margin-bottom:14px;box-shadow:var(--shadow)}
+.exp-block p{margin-bottom:10px}.exp-block p:last-child{margin-bottom:0}
+.hl{background:#EEF4FF;border-left:4px solid var(--active);border-radius:8px;padding:10px 14px;margin:10px 0;font-weight:600}
+.eg{background:#FFFDE7;border-radius:8px;padding:10px 14px;margin:10px 0;border:1px solid #FFD54F}
+
+/* ── DEMO ── */
+.demo-wrap{background:var(--card);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);text-align:center}
+.demo-lbl{font-size:1.1rem;font-weight:600;min-height:2.2em;margin-bottom:14px;transition:opacity .3s}
+.demo-vis{min-height:160px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.demo-nav{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:18px}
+.btn-demo{background:var(--active);color:#fff;border:none;border-radius:50px;padding:10px 24px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:1rem;font-weight:600;transition:.15s}
+.btn-demo:hover{opacity:.9}.btn-demo:disabled{opacity:.33;cursor:default}
+.demo-step-info{color:var(--muted);font-size:.88rem}
+
+/* ── QUIZ ── */
+.qblock{background:var(--card);border-radius:var(--r);padding:22px;margin-bottom:14px;box-shadow:var(--shadow)}
+.q-num{font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.q-text{font-size:1.1rem;font-weight:600;margin-bottom:14px}
+.mc-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.mc-opt{background:var(--bg);border:2px solid var(--border);border-radius:11px;padding:11px 14px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:1rem;text-align:left;transition:.15s;user-select:none}
+.mc-opt:hover:not(.dis){border-color:var(--active);background:#fff}
+.mc-opt.ok{border-color:var(--correct);background:#F0FFF4;color:#166534}
+.mc-opt.err{border-color:var(--wrong);background:#FFF5F5;color:#991B1B}
+.mc-opt.dis{cursor:default}
+.fill-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.fill-inp{flex:1;min-width:120px;border:2px solid var(--border);border-radius:11px;padding:11px 14px;font-family:'Sarabun',sans-serif;font-size:1.05rem;outline:none;transition:.15s}
+.fill-inp:focus{border-color:var(--active)}
+.fill-inp.ok{border-color:var(--correct);background:#F0FFF4}
+.fill-inp.err{border-color:var(--wrong);background:#FFF5F5}
+.btn-chk{background:var(--active);color:#fff;border:none;border-radius:11px;padding:11px 18px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:1rem;font-weight:600;white-space:nowrap}
+.q-hint{display:none;background:#FFF8E1;border-radius:7px;padding:9px 12px;margin-top:9px;font-size:.93rem;color:#7B5E00;border:1px solid #FFE082}
+.q-hint.show{display:block}
+.btn-reveal{display:none;background:transparent;border:2px solid var(--wrong);color:var(--wrong);border-radius:50px;padding:7px 14px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:.88rem;margin-top:9px}
+.btn-reveal.show{display:inline-block}
+.q-answer{display:none;background:#F0FFF4;border-radius:7px;padding:9px 12px;margin-top:9px;font-size:.93rem;color:#166534;border:1px solid #86EFAC}
+.q-answer.show{display:block}
+
+/* ── DRAG & DROP ── */
+.drag-pool{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding:12px;background:var(--bg);border-radius:10px}
+.drag-chip{background:var(--active);color:#fff;border-radius:9px;padding:9px 15px;cursor:grab;font-weight:600;user-select:none;transition:.15s;touch-action:none}
+.drag-chip.used{opacity:.3;cursor:default}
+.drag-rows{display:flex;flex-direction:column;gap:9px}
+.drag-row{display:flex;align-items:center;gap:11px;background:var(--bg);border-radius:10px;padding:9px 13px;border:2px solid var(--border)}
+.drop-zone{min-width:100px;min-height:42px;border:2px dashed var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;padding:7px 11px;color:var(--muted);font-size:.9rem;transition:.15s}
+.drop-zone.over{border-color:var(--active);background:#fff}
+.drop-zone.ok{border-color:var(--correct);background:#F0FFF4;color:#166534;font-weight:600}
+.drop-zone.err{border-color:var(--wrong);background:#FFF5F5}
+.drop-lbl{font-weight:600;flex:1}
+
+/* ── COMPLETE BANNER ── */
+.quiz-done{display:none;text-align:center;background:linear-gradient(135deg,#F0FFF4,#DCFCE7);border-radius:var(--r);padding:30px 22px;box-shadow:var(--shadow);border:2px solid var(--correct)}
+.quiz-done.show{display:block}
+.quiz-done h2{font-size:2.2rem;margin-bottom:6px}
+.quiz-done p{color:#166534;margin-bottom:18px}
+.btn-next{background:var(--active);color:#fff;border:none;border-radius:50px;padding:13px 30px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:1.05rem;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.14);transition:.15s}
+.btn-next:hover{transform:scale(1.04)}
+
+/* ── SVG COMPONENTS ── */
+.comp-wrap{width:100%;overflow-x:auto;margin:8px 0}
+svg text{font-family:'Sarabun',sans-serif}
+
+/* ── ANIMATIONS ── */
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.shake{animation:shake .4s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.slide-up{animation:slideUp .3s ease}
+@keyframes confettiFall{0%{transform:translateY(-10px) rotate(0);opacity:1}100%{transform:translateY(400px) rotate(720deg);opacity:0}}
+.conf{position:fixed;width:9px;height:9px;border-radius:2px;animation:confettiFall 1.4s ease-in forwards;pointer-events:none;z-index:9999}
+@keyframes popIn{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.pop-in{animation:popIn .4s ease}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .grade-cards{grid-template-columns:1fr;gap:10px}
+  .grade-card{padding:16px;display:flex;align-items:center;gap:14px;text-align:left}
+  .grade-icon{font-size:2rem;margin:0}
+  .chapters-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .mc-opts{grid-template-columns:1fr}
+  .tab-btn{padding:8px 8px;font-size:.88rem}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ════ HOME ════ -->
+<div id="sHome" class="screen active">
+  <div class="home-header">
+    <h1>📐 คณิตศาสตร์</h1>
+    <p>เลือกชั้นที่จะเรียน</p>
+  </div>
+  <div class="grade-cards">
+    <div class="grade-card g4" onclick="goChapters(4)">
+      <div class="grade-icon">📘</div>
+      <div class="grade-lbl">ป.4</div>
+      <div class="grade-sub">13 บท</div>
+    </div>
+    <div class="grade-card g5" onclick="goChapters(5)">
+      <div class="grade-icon">📗</div>
+      <div class="grade-lbl">ป.5</div>
+      <div class="grade-sub">13 บท</div>
+    </div>
+    <div class="grade-card g6" onclick="goChapters(6)">
+      <div class="grade-icon">📙</div>
+      <div class="grade-lbl">ป.6</div>
+      <div class="grade-sub">13 บท</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ CHAPTERS ════ -->
+<div id="sChapters" class="screen">
+  <div class="scr-header">
+    <button class="btn-back" onclick="goHome()">← หน้าหลัก</button>
+    <div class="scr-title" id="chTitle"></div>
+  </div>
+  <div class="chapters-grid" id="chGrid"></div>
+</div>
+
+<!-- ════ LESSON ════ -->
+<div id="sLesson" class="screen">
+  <div class="lesson-header">
+    <button class="btn-back" onclick="goChapters(ST.grade)">← บทเรียน</button>
+    <div class="lesson-title" id="lsnTitle"></div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" id="tbE" onclick="switchTab('E')">📖 เรียน</button>
+    <button class="tab-btn"        id="tbD" onclick="switchTab('D')">🎬 ตัวอย่าง</button>
+    <button class="tab-btn"        id="tbP" onclick="switchTab('P')">✏️ ฝึก</button>
+  </div>
+  <div id="tpE" class="tab-panel active"></div>
+  <div id="tpD" class="tab-panel"></div>
+  <div id="tpP" class="tab-panel"></div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+const ST = { grade:4, id:null, tab:'E', demoStep:0, tries:{}, passed:{} };
+
+// ═══════════════════════════════════════════════════════
+//  SVG COMPONENTS
+//  Each returns an HTML string rendered inside .comp-wrap
+// ═══════════════════════════════════════════════════════
+const COMP = {
+
+  // ── Place Value Chart ──────────────────────────────
+  PlaceValueChart(cfg) {
+    const places = [
+      {name:'ล้าน',mul:1000000},{name:'แสน',mul:100000},{name:'หมื่น',mul:10000},
+      {name:'พัน',mul:1000},{name:'ร้อย',mul:100},{name:'สิบ',mul:10},{name:'หน่วย',mul:1}
+    ];
+    const num = cfg.number || 0;
+    const hi = cfg.highlight || '';
+    const cells = places.map(p=>{
+      const digit = Math.floor(num / p.mul) % 10;
+      const isHi = p.name === hi;
+      return `<div style="display:flex;flex-direction:column;align-items:center;min-width:52px">
+        <div style="background:${isHi?'var(--active)':'#F3F4F6'};color:${isHi?'#fff':'var(--text)'};border-radius:10px;width:48px;height:56px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;transition:.4s;border:2px solid ${isHi?'var(--active)':'var(--border)'}">${digit}</div>
+        <div style="font-size:.78rem;color:var(--muted);margin-top:5px;text-align:center">${p.name}</div>
+      </div>`;
+    });
+    return `<div class="comp-wrap"><div style="display:flex;gap:6px;flex-wrap:nowrap;justify-content:center;padding:8px 4px">${cells.join('')}</div>
+    <div style="text-align:center;font-size:1.4rem;font-weight:700;margin-top:10px;color:var(--active)">${num.toLocaleString()}</div></div>`;
+  },
+
+  // ── Fraction Bar ───────────────────────────────────
+  FractionBar(cfg) {
+    const n = cfg.numerator || 1;
+    const d = cfg.denominator || 4;
+    const segs = Array.from({length:d}, (_,i) => {
+      const filled = i < n;
+      return `<div style="flex:1;height:52px;background:${filled?'var(--active)':'#F3F4F6'};border:2px solid #fff;border-radius:4px;display:flex;align-items:center;justify-content:center;color:${filled?'#fff':'var(--muted)'};font-size:.85rem;font-weight:600;transition:.3s">${filled?'✓':''}</div>`;
+    });
+    return `<div class="comp-wrap">
+      <div style="display:flex;gap:3px;margin:8px 0">${segs.join('')}</div>
+      <div style="text-align:center;font-size:1.5rem;font-weight:700;color:var(--active)">${n}/${d}</div>
+    </div>`;
+  },
+
+  // ── Column Calculator ──────────────────────────────
+  ColumnCalc(cfg) {
+    const rows = cfg.rows || [];
+    const op = cfg.op || '+';
+    const result = cfg.result || '';
+    const lines = rows.map((r,i) => {
+      const isLast = i === rows.length - 1;
+      return `<div style="display:flex;justify-content:flex-end;font-size:1.5rem;font-weight:700;padding:4px 0;${isLast?'border-top:3px solid var(--text);margin-top:4px':''}">
+        ${i===0 && op ? `<span style="margin-right:8px;color:var(--muted)">${op}</span>` : '<span style="margin-right:8px;visibility:hidden">+</span>'}
+        ${r}
+      </div>`;
+    });
+    lines.push(`<div style="display:flex;justify-content:flex-end;font-size:1.8rem;font-weight:700;color:var(--active);padding:4px 0">${result}</div>`);
+    return `<div class="comp-wrap"><div style="display:inline-block;min-width:160px;padding:12px 20px;background:#F9FAFB;border-radius:12px;border:2px solid var(--border)">${lines.join('')}</div></div>`;
+  },
+
+  // ── Clock Face ─────────────────────────────────────
+  ClockFace(cfg) {
+    const h = cfg.hour || 3;
+    const m = cfg.minute || 0;
+    const hAngle = (h % 12) * 30 + m * 0.5;
+    const mAngle = m * 6;
+    let ticks = '';
+    for(let i=0;i<12;i++){
+      const a = i*30; const big = i%3===0;
+      ticks += `<line x1="${50+38*Math.sin(a*Math.PI/180)}" y1="${50-38*Math.cos(a*Math.PI/180)}" x2="${50+(big?30:33)*Math.sin(a*Math.PI/180)}" y2="${50-(big?30:33)*Math.cos(a*Math.PI/180)}" stroke="#aaa" stroke-width="${big?2:1}"/>`;
+      if(big) ticks += `<text x="${50+43*Math.sin(a*Math.PI/180)}" y="${50-43*Math.cos(a*Math.PI/180)+4}" text-anchor="middle" font-size="7" fill="#555">${i===0?12:i}</text>`;
+    }
+    return `<div class="comp-wrap" style="text-align:center">
+      <svg width="120" height="120" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="46" fill="#fff" stroke="#ddd" stroke-width="2"/>
+        ${ticks}
+        <line x1="50" y1="50" x2="${50+22*Math.sin(hAngle*Math.PI/180)}" y2="${50-22*Math.cos(hAngle*Math.PI/180)}" stroke="#1A1A2E" stroke-width="4" stroke-linecap="round"/>
+        <line x1="50" y1="50" x2="${50+33*Math.sin(mAngle*Math.PI/180)}" y2="${50-33*Math.cos(mAngle*Math.PI/180)}" stroke="#555" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="50" cy="50" r="3" fill="var(--active)"/>
+      </svg>
+      <div style="font-size:1.3rem;font-weight:700;color:var(--active)">${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')} น.</div>
+    </div>`;
+  },
+
+  // ── Shape Canvas ───────────────────────────────────
+  ShapeCanvas(cfg) {
+    const shape = cfg.shape || 'square';
+    const label = cfg.label || '';
+    const dims = cfg.dims || {};
+    const shapes = {
+      square: `<rect x="20" y="20" width="80" height="80" fill="#EEF4FF" stroke="var(--active)" stroke-width="3" rx="3"/>
+               <text x="60" y="68" text-anchor="middle" font-size="11" fill="var(--active)" font-weight="600">${label}</text>
+               ${dims.side?`<text x="60" y="116" text-anchor="middle" font-size="9" fill="var(--muted)">${dims.side}</text>`:''}`,
+      rectangle: `<rect x="10" y="30" width="100" height="60" fill="#EEF4FF" stroke="var(--active)" stroke-width="3" rx="3"/>
+                  <text x="60" y="68" text-anchor="middle" font-size="11" fill="var(--active)" font-weight="600">${label}</text>
+                  ${dims.w?`<text x="60" y="104" text-anchor="middle" font-size="9" fill="var(--muted)">กว้าง ${dims.w}</text>`:''}
+                  ${dims.h?`<text x="6" y="68" text-anchor="middle" font-size="9" fill="var(--muted)" transform="rotate(-90,6,68)">ยาว ${dims.h}</text>`:''}`,
+      triangle: `<polygon points="60,15 105,105 15,105" fill="#EDFFF5" stroke="var(--p5)" stroke-width="3"/>
+                 <text x="60" y="80" text-anchor="middle" font-size="11" fill="var(--p5)" font-weight="600">${label}</text>`,
+      circle: `<circle cx="60" cy="65" r="45" fill="#FFF3E0" stroke="var(--p6)" stroke-width="3"/>
+               <text x="60" y="72" text-anchor="middle" font-size="11" fill="var(--p6)" font-weight="600">${label}</text>
+               ${dims.r?`<line x1="60" y1="65" x2="${60+45}" y2="65" stroke="var(--p6)" stroke-width="2" stroke-dasharray="4 3"/>
+               <text x="85" y="60" font-size="9" fill="var(--p6)">r=${dims.r}</text>`:''}`,
+      parallelogram: `<polygon points="30,100 50,20 110,20 90,100" fill="#EEF4FF" stroke="var(--active)" stroke-width="3"/>
+                      <text x="70" y="68" text-anchor="middle" font-size="11" fill="var(--active)" font-weight="600">${label}</text>`,
+      rhombus: `<polygon points="60,15 105,65 60,115 15,65" fill="#EEF4FF" stroke="var(--active)" stroke-width="3"/>
+                <text x="60" y="70" text-anchor="middle" font-size="11" fill="var(--active)" font-weight="600">${label}</text>`,
+      trapezoid: `<polygon points="25,100 95,100 80,30 40,30" fill="#EEF4FF" stroke="var(--active)" stroke-width="3"/>
+                  <text x="60" y="74" text-anchor="middle" font-size="11" fill="var(--active)" font-weight="600">${label}</text>`,
+      cube: `<polygon points="30,80 30,40 70,40 70,80" fill="#DBEAFE" stroke="var(--active)" stroke-width="2"/>
+             <polygon points="30,40 50,20 90,20 70,40" fill="#BFDBFE" stroke="var(--active)" stroke-width="2"/>
+             <polygon points="70,80 90,60 90,20 70,40" fill="#93C5FD" stroke="var(--active)" stroke-width="2"/>
+             <text x="50" y="100" text-anchor="middle" font-size="10" fill="var(--active)" font-weight="600">${label}</text>`
+    };
+    return `<div class="comp-wrap" style="text-align:center"><svg width="130" height="130" viewBox="0 0 120 120">${shapes[shape]||shapes.square}</svg></div>`;
+  },
+
+  // ── Bar Chart ──────────────────────────────────────
+  BarChart(cfg) {
+    const data = cfg.data || [{label:'ก',value:3},{label:'ข',value:5},{label:'ค',value:2}];
+    const max = Math.max(...data.map(d=>d.value), 1);
+    const W=280, H=160, padL=30, padB=30, barW=Math.floor((W-padL)/data.length*0.55);
+    const bars = data.map((d,i)=>{
+      const bH = Math.round((d.value/max)*(H-padB-10));
+      const x = padL + i*(W-padL)/data.length + ((W-padL)/data.length - barW)/2;
+      const y = H-padB-bH;
+      return `<rect x="${x}" y="${y}" width="${barW}" height="${bH}" fill="var(--active)" rx="4" opacity=".85"/>
+              <text x="${x+barW/2}" y="${y-4}" text-anchor="middle" font-size="10" fill="var(--text)" font-weight="600">${d.value}</text>
+              <text x="${x+barW/2}" y="${H-padB+14}" text-anchor="middle" font-size="9" fill="var(--muted)">${d.label}</text>`;
+    });
+    return `<div class="comp-wrap"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+      <line x1="${padL-2}" y1="10" x2="${padL-2}" y2="${H-padB}" stroke="#ccc" stroke-width="1.5"/>
+      <line x1="${padL-2}" y1="${H-padB}" x2="${W}" y2="${H-padB}" stroke="#ccc" stroke-width="1.5"/>
+      ${bars.join('')}
+    </svg></div>`;
+  },
+
+  // ── Number Line ────────────────────────────────────
+  NumberLine(cfg) {
+    const min = cfg.min||0, max2 = cfg.max||10, mark = cfg.mark;
+    const W=280, Y=55;
+    const toX = n => 20 + (n-min)/(max2-min)*240;
+    let ticks = '';
+    for(let i=min;i<=max2;i++){
+      const x=toX(i); const big=(i-min)%(cfg.step||1)===0;
+      ticks += `<line x1="${x}" y1="${Y-6}" x2="${x}" y2="${Y+6}" stroke="#888" stroke-width="${big?2:1}"/>`;
+      if(big) ticks += `<text x="${x}" y="${Y+20}" text-anchor="middle" font-size="9" fill="#555">${i}</text>`;
+    }
+    const arrow = mark!=null ? `<circle cx="${toX(mark)}" cy="${Y}" r="7" fill="var(--active)" opacity=".9"/>
+      <text x="${toX(mark)}" y="${Y-12}" text-anchor="middle" font-size="10" fill="var(--active)" font-weight="700">${mark}</text>` : '';
+    return `<div class="comp-wrap"><svg width="${W}" height="80" viewBox="0 0 ${W} 80">
+      <line x1="15" y1="${Y}" x2="${W-10}" y2="${Y}" stroke="#aaa" stroke-width="2"/>
+      <polygon points="${W-10},${Y} ${W-18},${Y-5} ${W-18},${Y+5}" fill="#aaa"/>
+      ${ticks}${arrow}
+    </svg></div>`;
+  },
+
+  // ── Angle Tool ─────────────────────────────────────
+  AngleTool(cfg) {
+    const deg = cfg.degrees || 45;
+    const r = 70;
+    const cx=90, cy=100;
+    const x2 = cx + r*Math.cos(-deg*Math.PI/180);
+    const y2 = cy + r*Math.sin(-deg*Math.PI/180);
+    const arcFlag = deg > 180 ? 1 : 0;
+    const ax = cx + 28*Math.cos(-deg/2*Math.PI/180);
+    const ay = cy + 28*Math.sin(-deg/2*Math.PI/180);
+    return `<div class="comp-wrap"><svg width="180" height="120" viewBox="0 0 180 120">
+      <line x1="${cx}" y1="${cy}" x2="${cx+r}" y2="${cy}" stroke="var(--active)" stroke-width="3" stroke-linecap="round"/>
+      <line x1="${cx}" y1="${cy}" x2="${Math.round(x2)}" y2="${Math.round(y2)}" stroke="var(--active)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M ${cx+28} ${cy} A 28 28 0 ${arcFlag} 1 ${Math.round(cx+28*Math.cos(-deg*Math.PI/180))} ${Math.round(cy+28*Math.sin(-deg*Math.PI/180))}" fill="none" stroke="var(--p5)" stroke-width="2"/>
+      <text x="${Math.round(ax)}" y="${Math.round(ay)-5}" font-size="11" fill="var(--p5)" font-weight="700">${deg}°</text>
+      <circle cx="${cx}" cy="${cy}" r="4" fill="var(--active)"/>
+    </svg></div>`;
+  },
+
+  // ── Equation Balance ───────────────────────────────
+  EquationBalance(cfg) {
+    const left = cfg.left || 'x + 3';
+    const right = cfg.right || '7';
+    const balanced = cfg.balanced !== false;
+    const tilt = balanced ? 0 : 12;
+    return `<div class="comp-wrap" style="text-align:center">
+      <svg width="240" height="140" viewBox="0 0 240 140">
+        <line x1="120" y1="120" x2="120" y2="50" stroke="#888" stroke-width="3"/>
+        <circle cx="120" cy="120" r="8" fill="#888"/>
+        <g transform="rotate(${tilt},120,50)">
+          <line x1="40" y1="50" x2="200" y2="50" stroke="#555" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="40" y1="50" x2="40" y2="78" stroke="#777" stroke-width="2"/>
+          <line x1="200" y1="50" x2="200" y2="78" stroke="#777" stroke-width="2"/>
+          <rect x="14" y="78" width="52" height="30" rx="6" fill="${balanced?'var(--active)':'var(--p5)'}" opacity=".85"/>
+          <text x="40" y="99" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">${left}</text>
+          <rect x="174" y="78" width="52" height="30" rx="6" fill="${balanced?'var(--active)':'var(--p6)'}" opacity=".85"/>
+          <text x="200" y="99" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">${right}</text>
+        </g>
+      </svg>
+      <div style="font-size:1.2rem;font-weight:700;color:${balanced?'var(--correct)':'var(--muted)'}">${left} = ${right}</div>
+    </div>`;
+  },
+
+  // ── Simple Text Visual (fallback) ──────────────────
+  TextVis(cfg) {
+    const lines = cfg.lines || [];
+    return `<div class="comp-wrap"><div style="text-align:center;padding:16px;background:var(--bg);border-radius:12px;border:2px solid var(--border)">
+      ${lines.map(l=>`<div style="font-size:1.1rem;margin:4px 0">${l}</div>`).join('')}
+    </div></div>`;
+  }
+};
+
+// ═══════════════════════════════════════════════════════
+//  RENDER COMPONENT
+// ═══════════════════════════════════════════════════════
+function renderComp(name, cfg) {
+  if (!COMP[name]) return `<div style="color:var(--muted);text-align:center;padding:20px">[${name}]</div>`;
+  return COMP[name](cfg);
+}
+
+// ═══════════════════════════════════════════════════════
+//  CURRICULUM DATA
+// ═══════════════════════════════════════════════════════
+const CURRICULUM_P4 = [/* @@P4_DATA@@ */];
+const CURRICULUM_P5 = [/* @@P5_DATA@@ */];
+const CURRICULUM_P6 = [/* @@P6_DATA@@ */];
+const CURRICULUM = [...CURRICULUM_P4, ...CURRICULUM_P5, ...CURRICULUM_P6];
+
+// ═══════════════════════════════════════════════════════
+//  ROUTER
+// ═══════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goHome() { showScreen('sHome'); }
+
+function goChapters(grade) {
+  ST.grade = grade;
+  const gColor = grade===4?'var(--p4)':grade===5?'var(--p5)':'var(--p6)';
+  document.documentElement.style.setProperty('--active', gColor);
+  document.getElementById('chTitle').textContent = `ป.${grade}`;
+  const chapters = CURRICULUM.filter(c => c.grade === grade);
+  const cls = grade===4?'ca':grade===5?'cb':'cc';
+  document.getElementById('chGrid').innerHTML = chapters.map(c =>
+    `<div class="ch-card ${cls}" onclick="goLesson('${c.id}')">
+      <div class="ch-icon">${c.icon}</div>
+      <div class="ch-num">บทที่ ${c.chapter}</div>
+      <div class="ch-title">${c.title}</div>
+    </div>`
+  ).join('') || `<div style="color:var(--muted);padding:20px;text-align:center">กำลังเตรียมเนื้อหา...</div>`;
+  showScreen('sChapters');
+}
+
+function goLesson(id) {
+  const lesson = CURRICULUM.find(c => c.id === id);
+  if (!lesson) return;
+  ST.id = id; ST.tab = 'E'; ST.demoStep = 0; ST.tries = {}; ST.passed = {};
+  document.getElementById('lsnTitle').textContent = `${lesson.icon} ${lesson.title}`;
+  ['E','D','P'].forEach(t => {
+    document.getElementById(`tb${t}`).classList.remove('active');
+    document.getElementById(`tp${t}`).classList.remove('active');
+  });
+  document.getElementById('tbE').classList.add('active');
+  document.getElementById('tpE').classList.add('active');
+  renderExplain(lesson);
+  renderDemo(lesson);
+  renderPractice(lesson);
+  showScreen('sLesson');
+}
+
+function switchTab(t) {
+  ['E','D','P'].forEach(x => {
+    document.getElementById(`tb${x}`).classList.remove('active');
+    document.getElementById(`tp${x}`).classList.remove('active');
+  });
+  document.getElementById(`tb${t}`).classList.add('active');
+  document.getElementById(`tp${t}`).classList.add('active');
+  ST.tab = t;
+}
+
+// ═══════════════════════════════════════════════════════
+//  EXPLAIN RENDERER
+// ═══════════════════════════════════════════════════════
+function renderExplain(lesson) {
+  const el = document.getElementById('tpE');
+  const blocks = (lesson.explain || []).map(b => {
+    if (b.type === 'text') return `<div class="exp-block slide-up">${b.html}</div>`;
+    if (b.type === 'component') return `<div class="exp-block slide-up">${renderComp(b.name, b.config||{})}</div>`;
+    if (b.type === 'highlight') return `<div class="exp-block slide-up"><div class="hl">${b.html}</div></div>`;
+    if (b.type === 'example') return `<div class="exp-block slide-up"><div class="eg">${b.html}</div></div>`;
+    return '';
+  });
+  el.innerHTML = blocks.join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  DEMO RENDERER
+// ═══════════════════════════════════════════════════════
+function renderDemo(lesson) {
+  const el = document.getElementById('tpD');
+  if (!lesson.demo || !lesson.demo.steps || !lesson.demo.steps.length) {
+    el.innerHTML = `<div class="demo-wrap"><p style="color:var(--muted);text-align:center">ดูตัวอย่างจากแท็บ "เรียน"</p></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="demo-wrap">
+    <div class="demo-lbl" id="demoLbl"></div>
+    <div class="demo-vis" id="demoVis"></div>
+    <div class="demo-nav">
+      <button class="btn-demo" id="demoPrev" onclick="demoNav(-1)">◀ ก่อนหน้า</button>
+      <span class="demo-step-info" id="demoInfo"></span>
+      <button class="btn-demo" id="demoNext" onclick="demoNav(1)">ถัดไป ▶</button>
+    </div>
+  </div>`;
+  ST.demoStep = 0;
+  updateDemo(lesson);
+}
+
+function demoNav(dir) {
+  const lesson = CURRICULUM.find(c => c.id === ST.id);
+  if (!lesson) return;
+  ST.demoStep = Math.max(0, Math.min(lesson.demo.steps.length - 1, ST.demoStep + dir));
+  updateDemo(lesson);
+}
+
+function updateDemo(lesson) {
+  const steps = lesson.demo.steps;
+  const step = steps[ST.demoStep];
+  const compName = lesson.demo.component || '';
+  const cfg = Object.assign({}, lesson.demo.config || {}, step);
+  document.getElementById('demoLbl').textContent = step.label || '';
+  document.getElementById('demoVis').innerHTML = compName ? renderComp(compName, cfg) : '';
+  document.getElementById('demoInfo').textContent = `${ST.demoStep+1} / ${steps.length}`;
+  document.getElementById('demoPrev').disabled = ST.demoStep === 0;
+  document.getElementById('demoNext').disabled = ST.demoStep === steps.length - 1;
+}
+
+// ═══════════════════════════════════════════════════════
+//  PRACTICE RENDERER
+// ═══════════════════════════════════════════════════════
+function renderPractice(lesson) {
+  const el = document.getElementById('tpP');
+  if (!lesson.practice || !lesson.practice.length) {
+    el.innerHTML = `<div class="qblock"><p style="color:var(--muted)">กำลังเตรียมโจทย์...</p></div>`;
+    return;
+  }
+  const qs = lesson.practice.map((q, i) => buildQuestion(q, i)).join('');
+  el.innerHTML = qs + `<div class="quiz-done" id="qDone">
+    <h2>🎉 เก่งมาก!</h2>
+    <p>ทำครบทุกข้อแล้ว ไปบทต่อไปได้เลย</p>
+    <button class="btn-next" onclick="goNextChapter()">บทต่อไป →</button>
+  </div>`;
+}
+
+function buildQuestion(q, i) {
+  if (q.type === 'mc') return buildMC(q, i);
+  if (q.type === 'fill') return buildFill(q, i);
+  if (q.type === 'drag') return buildDrag(q, i);
+  return '';
+}
+
+function buildMC(q, i) {
+  const opts = q.opts.map((o, j) =>
+    `<button class="mc-opt" id="q${i}o${j}" onclick="checkMC(${i},${j})">${o}</button>`
+  ).join('');
+  return `<div class="qblock" id="q${i}">
+    <div class="q-num">ข้อ ${i+1}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="mc-opts">${opts}</div>
+    <div class="q-hint" id="q${i}hint">💡 ${q.hint||''}</div>
+    <button class="btn-reveal" id="q${i}reveal" onclick="revealAnswer(${i},'${escQ(q.opts[q.ans])}')">ดูเฉลย</button>
+    <div class="q-answer" id="q${i}ans">✅ เฉลย: ${q.opts[q.ans]}</div>
+  </div>`;
+}
+
+function buildFill(q, i) {
+  return `<div class="qblock" id="q${i}">
+    <div class="q-num">ข้อ ${i+1}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="fill-row">
+      <input class="fill-inp" id="q${i}inp" placeholder="พิมพ์คำตอบ" onkeydown="if(event.key==='Enter')checkFill(${i},'${escQ(q.ans)}')">
+      <button class="btn-chk" onclick="checkFill(${i},'${escQ(q.ans)}')">ตรวจ</button>
+    </div>
+    <div class="q-hint" id="q${i}hint">💡 ${q.hint||''}</div>
+    <button class="btn-reveal" id="q${i}reveal" onclick="revealAnswer(${i},'${escQ(q.ans)}')">ดูเฉลย</button>
+    <div class="q-answer" id="q${i}ans">✅ เฉลย: ${q.ans}</div>
+  </div>`;
+}
+
+function buildDrag(q, i) {
+  const shuffled = [...q.pairs].sort(() => Math.random() - 0.5);
+  const chips = shuffled.map((p, j) =>
+    `<div class="drag-chip" id="chip${i}_${j}" draggable="true" data-val="${escQ(p.val)}"
+      ondragstart="dragStart(event,'${escQ(p.val)}')"
+      ontouchstart="touchStart(event,'${escQ(p.val)}')"
+      >${p.val}</div>`
+  ).join('');
+  const rows = q.pairs.map((p, j) =>
+    `<div class="drag-row">
+      <div class="drop-lbl">${p.lbl}</div>
+      <div class="drop-zone" id="drop${i}_${j}" data-ans="${escQ(p.val)}"
+        ondragover="event.preventDefault();this.classList.add('over')"
+        ondragleave="this.classList.remove('over')"
+        ondrop="dropOn(event,${i},${j})"
+      >วางที่นี่</div>
+    </div>`
+  ).join('');
+  return `<div class="qblock" id="q${i}">
+    <div class="q-num">ข้อ ${i+1}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="drag-pool" id="pool${i}">${chips}</div>
+    <div class="drag-rows">${rows}</div>
+    <div class="q-hint" id="q${i}hint">💡 ${q.hint||''}</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  QUIZ ENGINE
+// ═══════════════════════════════════════════════════════
+function checkMC(qi, chosen) {
+  const lesson = CURRICULUM.find(c => c.id === ST.id);
+  const q = lesson.practice[qi];
+  const opts = document.querySelectorAll(`#q${qi} .mc-opt`);
+  opts.forEach(o => o.classList.add('dis'));
+  const isRight = chosen === q.ans;
+  opts[chosen].classList.add(isRight ? 'ok' : 'err');
+  if (isRight) {
+    opts[q.ans].classList.add('ok');
+    markPassed(qi); confetti(); pulse(`q${qi}o${chosen}`);
+  } else {
+    ST.tries[qi] = (ST.tries[qi] || 0) + 1;
+    shake(`q${qi}o${chosen}`);
+    if (ST.tries[qi] >= 1) show(`q${qi}hint`);
+    if (ST.tries[qi] >= 2) show(`q${qi}reveal`);
+    opts.forEach(o => o.classList.remove('dis'));
+    opts[chosen].classList.remove('err');
+    setTimeout(()=>opts[chosen].classList.add('err'), 10);
+  }
+}
+
+function checkFill(qi, ans) {
+  const inp = document.getElementById(`q${qi}inp`);
+  const val = inp.value.trim().replace(/,/g,'');
+  const isRight = val === String(ans).replace(/,/g,'') || val === ans;
+  inp.classList.remove('ok','err');
+  if (isRight) {
+    inp.classList.add('ok');
+    inp.disabled = true;
+    markPassed(qi); confetti(); pulse(`q${qi}inp`);
+  } else {
+    ST.tries[qi] = (ST.tries[qi] || 0) + 1;
+    inp.classList.add('err');
+    shake(`q${qi}inp`);
+    if (ST.tries[qi] >= 1) show(`q${qi}hint`);
+    if (ST.tries[qi] >= 2) show(`q${qi}reveal`);
+    setTimeout(() => inp.classList.remove('err'), 500);
+  }
+}
+
+let _dragVal = '';
+function dragStart(e, val) { _dragVal = val; e.dataTransfer.setData('text/plain', val); }
+
+// Touch drag support
+let _touchChip = null;
+let _touchClone = null;
+function touchStart(e, val) {
+  _dragVal = val;
+  _touchChip = e.currentTarget;
+  _touchClone = _touchChip.cloneNode(true);
+  _touchClone.style.cssText = `position:fixed;opacity:.8;pointer-events:none;z-index:9999;padding:9px 15px;border-radius:9px;background:var(--active);color:#fff;font-weight:600`;
+  document.body.appendChild(_touchClone);
+  moveTouchClone(e.touches[0]);
+  document.addEventListener('touchmove', onTouchMove, {passive:false});
+  document.addEventListener('touchend', onTouchEnd);
+}
+function moveTouchClone(touch) {
+  if (!_touchClone) return;
+  _touchClone.style.left = (touch.clientX - 40) + 'px';
+  _touchClone.style.top  = (touch.clientY - 20) + 'px';
+}
+function onTouchMove(e) { e.preventDefault(); moveTouchClone(e.touches[0]); }
+function onTouchEnd(e) {
+  document.removeEventListener('touchmove', onTouchMove);
+  document.removeEventListener('touchend', onTouchEnd);
+  if (_touchClone) { _touchClone.remove(); _touchClone = null; }
+  const touch = e.changedTouches[0];
+  const el = document.elementFromPoint(touch.clientX, touch.clientY);
+  const zone = el?.closest('.drop-zone');
+  if (zone) {
+    const [_,qi,j] = zone.id.match(/drop(\d+)_(\d+)/);
+    dropVal(parseInt(qi), parseInt(j), _dragVal);
+  }
+}
+
+function dropOn(e, qi, j) {
+  e.preventDefault();
+  document.getElementById(`drop${qi}_${j}`).classList.remove('over');
+  dropVal(qi, j, e.dataTransfer.getData('text/plain') || _dragVal);
+}
+
+function dropVal(qi, j, val) {
+  const zone = document.getElementById(`drop${qi}_${j}`);
+  if (!zone || zone.classList.contains('ok')) return;
+  const isRight = val === zone.dataset.ans;
+  zone.textContent = val;
+  zone.classList.add(isRight ? 'ok' : 'err');
+  if (isRight) {
+    // mark chip as used
+    document.querySelectorAll(`#pool${qi} .drag-chip`).forEach(chip => {
+      if (chip.dataset.val === val) chip.classList.add('used');
+    });
+    setTimeout(() => zone.classList.remove('err'), 600);
+    // check if all done
+    const lesson = CURRICULUM.find(c => c.id === ST.id);
+    const total = lesson.practice[qi].pairs.length;
+    const done = document.querySelectorAll(`[id^="drop${qi}_"].ok`).length;
+    if (done >= total) { markPassed(qi); confetti(); }
+  } else {
+    shake(zone.id);
+    setTimeout(() => { zone.classList.remove('err'); zone.textContent = 'วางที่นี่'; }, 700);
+    ST.tries[qi] = (ST.tries[qi] || 0) + 1;
+    if (ST.tries[qi] >= 2) show(`q${qi}hint`);
+  }
+}
+
+function revealAnswer(qi, ans) {
+  show(`q${qi}ans`);
+  markPassed(qi);
+}
+
+function markPassed(qi) {
+  ST.passed[qi] = true;
+  const lesson = CURRICULUM.find(c => c.id === ST.id);
+  if (Object.keys(ST.passed).length >= lesson.practice.length) {
+    setTimeout(() => { const d=document.getElementById('qDone'); d.classList.add('show'); d.scrollIntoView({behavior:'smooth'}); }, 600);
+  }
+}
+
+function goNextChapter() {
+  const lesson = CURRICULUM.find(c => c.id === ST.id);
+  const same = CURRICULUM.filter(c => c.grade === lesson.grade);
+  const idx = same.findIndex(c => c.id === ST.id);
+  if (idx < same.length - 1) goLesson(same[idx+1].id);
+  else goChapters(lesson.grade);
+}
+
+// ═══════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════
+function show(id) { const e=document.getElementById(id); if(e) e.classList.add('show'); }
+function shake(id) { const e=document.getElementById(id); if(!e) return; e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); setTimeout(()=>e.classList.remove('shake'),500); }
+function pulse(id) { const e=document.getElementById(id); if(!e) return; e.classList.add('pop-in'); setTimeout(()=>e.classList.remove('pop-in'),500); }
+function escQ(s) { return String(s).replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+
+function confetti() {
+  const colors = ['#4F80FF','#22C97A','#FF7A2F','#FBBC04','#FF4D4D','#9B59B6'];
+  for (let i=0; i<18; i++) {
+    const el = document.createElement('div');
+    el.className = 'conf';
+    el.style.cssText = `left:${20+Math.random()*60}vw;top:${10+Math.random()*30}vh;background:${colors[i%colors.length]};animation-delay:${Math.random()*0.4}s;transform:rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2000);
+  }
+}
+</script>
+</body>
+</html>
